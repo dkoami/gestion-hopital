@@ -20,7 +20,7 @@ import sn.estm.service_stock.servcies.ArticleVenteService;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/article")
+@RequestMapping("/api/articles")
 public class ArticleVenteController {
 
 	private final ArticleVenteService articleVenteService;

@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 import sn.estm.service_stock.dto.CommandeDto;
 import sn.estm.service_stock.dto.GrossisteReponse;
 import sn.estm.service_stock.dto.GrossisteRequete;
-import sn.estm.service_stock.dto.LigneCommandeDto;
-import sn.estm.service_stock.entities.Commande;
 import sn.estm.service_stock.entities.Grossiste;
-import sn.estm.service_stock.entities.LigneCommande;
 import sn.estm.service_stock.repositories.GrossisteRepository;
 
 @Service
@@ -26,7 +23,7 @@ public class GrossisteService {
 
 	public GrossisteReponse ajouterGrossiste(GrossisteRequete grossisteRequete) {
 		Grossiste grossiste = new Grossiste();
-		mapToGrossiste(grossiste, grossisteRequete);
+		mapToGrossiste(grossiste, grossisteRequete); 
 		Grossiste saveGrossiste = grossisteRepo.save(grossiste);
 		return mapToReponse(saveGrossiste);
 	}
@@ -45,6 +42,7 @@ public class GrossisteService {
     }
     public GrossisteReponse mapToReponse(Grossiste grossiste) {
         GrossisteReponse reponse = new GrossisteReponse();
+        reponse.setGid(grossiste.getGid());
         reponse.setNomF(grossiste.getNomF());
         reponse.setDateCr(grossiste.getDateCr());
         reponse.setDateM(grossiste.getDateM());
@@ -55,24 +53,6 @@ public class GrossisteService {
                         CommandeDto dto = new CommandeDto();
                         dto.setCmid(commande.getCmid());
                         dto.setDate(commande.getDate());
-
-                        if (commande.getLignes() != null) {
-                            List<LigneCommandeDto> lignesDto = commande.getLignes().stream()
-                                    .map(ligne -> {
-                                        LigneCommandeDto ligneDto = new LigneCommandeDto();
-                                        ligneDto.setLic(ligne.getLic());
-                                        ligneDto.setPrix(ligne.getPrix());
-                                        ligneDto.setQte(ligne.getQte());
-                                        ligneDto.setSousTotal(ligne.getSousTotal());
-                                        if(ligne.getProduit()!=null) {
-                                         ligneDto.setProduit(ligne.getProduit());	
-                                        }
-                                        return ligneDto;
-                                    })
-                                    .toList();
-                            dto.setLignes(lignesDto);
-                        }
-
                         return dto;
                     })
                     .toList();

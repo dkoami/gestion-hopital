@@ -1,5 +1,6 @@
 package sn.estm.service_stock.servcies;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -49,10 +50,10 @@ public class ProduitService {
 		ProduitReponse productResponse=new ProduitReponse();
 		productResponse.setPrid(stockProduit.getPrid());
 		productResponse.setNomMed(stockProduit.getNomMed());
-		productResponse.setActive(stockProduit.getActive());
+		//productResponse.setActive(stockProduit.getActive());
 		productResponse.setPrix(stockProduit.getPrix());
 		productResponse.setQte(stockProduit.getQte());
-		productResponse.setDate(stockProduit.getDate());
+		//productResponse.setDate(stockProduit.getDate());
 		if (stockProduit.getCategori() != null) {
 	        CategoriReponse categoriDto = new CategoriReponse();
 	        categoriDto.setIdCateg(stockProduit.getCategori().getCaid());
@@ -67,7 +68,7 @@ public class ProduitService {
 		produit.setNomMed(produitRequete.getNomMed());
 		produit.setPrix(produitRequete.getPrix());
 		produit.setQte(produitRequete.getQte());
-		produit.setDate(LocalDateTime.now());	
+		produit.setDate(LocalDate.now());	
 	}
 	public ProduitReponse miseAjourProduit(Long id, ProduitRequete produitRequete) {
 	    Produit existeProduit = produitRepo.findById(id)

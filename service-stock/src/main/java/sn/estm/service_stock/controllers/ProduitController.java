@@ -27,7 +27,7 @@ import sn.estm.service_stock.servcies.ProduitService;
 
 
 @RestController
-@RequestMapping("/api/produit")
+@RequestMapping("/api/produits")
 @RequiredArgsConstructor
 @Slf4j
 public class ProduitController {

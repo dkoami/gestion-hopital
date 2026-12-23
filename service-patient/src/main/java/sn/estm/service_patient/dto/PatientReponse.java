@@ -20,7 +20,9 @@ public class PatientReponse {
     private String sexe;
     private Integer age;
     private Integer num;
+    private boolean actif;
     private Adresse adresse;
     private LocalDateTime	dateCr;
     private LocalDateTime dateM;
+    
 }

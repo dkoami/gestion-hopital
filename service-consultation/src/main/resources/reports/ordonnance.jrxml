@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport
+    xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="ordonnance"
+    pageWidth="595"
+    pageHeight="842"
+    columnWidth="515"
+    leftMargin="40"
+    rightMargin="40"
+    topMargin="20"
+    bottomMargin="20">
+
+    <!-- ===================== -->
+    <!-- STYLES -->
+    <!-- ===================== -->
+
+    <style name="Titre"
+           fontName="SansSerif"
+           fontSize="20"
+           isBold="true"/>
+
+    <style name="SousTitre"
+           fontName="SansSerif"
+           fontSize="11"
+           isBold="true"/>
+
+    <style name="Texte"
+           fontName="SansSerif"
+           fontSize="10"/>
+
+    <!-- ===================== -->
+    <!-- PARAMÈTRES DU PATIENT -->
+    <!-- ===================== -->
+
+    <parameter name="nomPatient" class="java.lang.String"/>
+    <parameter name="prenomPatient" class="java.lang.String"/>
+    <parameter name="numeroPatient" class="java.lang.String"/>
+    <parameter name="dateConsultation" class="java.lang.String"/>
+
+    <!-- ===================== -->
+    <!-- CHAMPS DES MÉDICAMENTS -->
+    <!-- ===================== -->
+
+    <field name="medNom" class="java.lang.String"/>
+    <field name="dose" class="java.lang.String"/>
+
+    <!-- ===================== -->
+    <!-- EN-TÊTE DE L'ORDONNANCE -->
+    <!-- ===================== -->
+
+    <title>
+        <band height="180">
+
+            <!-- Nom de l'établissement -->
+            <staticText>
+                <reportElement
+                    x="0" y="0"
+                    width="515" height="25"/>
+
+                <textElement
+                    textAlignment="Center"
+                    verticalAlignment="Middle">
+                    <font fontName="SansSerif"
+                          size="13"
+                          isBold="true"/>
+                </textElement>
+
+                <text><![CDATA[CENTRE HOSPITALIER PRÉFECTORAL DE KOUGNOYOU]]></text>
+            </staticText>
+
+            <!-- Ligne de séparation -->
+            <line>
+                <reportElement
+                    x="0" y="32"
+                    width="515" height="1"/>
+
+                <graphicElement>
+                    <pen lineWidth="1.0"/>
+                </graphicElement>
+            </line>
+
+            <!-- Titre -->
+            <staticText>
+                <reportElement
+                    style="Titre"
+                    x="0" y="45"
+                    width="515" height="30"/>
+
+                <textElement
+                    textAlignment="Center"
+                    verticalAlignment="Middle"/>
+
+                <text><![CDATA[ORDONNANCE MÉDICALE]]></text>
+            </staticText>
+
+            <!-- Numéro du patient -->
+            <staticText>
+                <reportElement
+                    style="SousTitre"
+                    x="0" y="90"
+                    width="110" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+                <text><![CDATA[Numéro patient :]]></text>
+            </staticText>
+
+            <textField isBlankWhenNull="true">
+                <reportElement
+                    style="Texte"
+                    x="115" y="90"
+                    width="250" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <textFieldExpression><![CDATA[$P{numeroPatient}]]></textFieldExpression>
+            </textField>
+
+            <!-- Nom complet -->
+            <staticText>
+                <reportElement
+                    style="SousTitre"
+                    x="0" y="115"
+                    width="110" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+                <text><![CDATA[Nom complet :]]></text>
+            </staticText>
+
+            <textField isBlankWhenNull="true">
+                <reportElement
+                    style="Texte"
+                    x="115" y="115"
+                    width="350" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <textFieldExpression><![CDATA[
+                    ($P{prenomPatient} == null ? "" : $P{prenomPatient})
+                    + " "
+                    + ($P{nomPatient} == null ? "" : $P{nomPatient})
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- Date de consultation -->
+            <staticText>
+                <reportElement
+                    style="SousTitre"
+                    x="0" y="140"
+                    width="110" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+                <text><![CDATA[Date consultation :]]></text>
+            </staticText>
+
+            <textField isBlankWhenNull="true">
+                <reportElement
+                    style="Texte"
+                    x="115" y="140"
+                    width="250" height="20"/>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <textFieldExpression><![CDATA[$P{dateConsultation}]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </title>
+
+    <!-- ===================== -->
+    <!-- EN-TÊTE DU TABLEAU -->
+    <!-- ===================== -->
+
+    <columnHeader>
+        <band height="30">
+
+            <!-- Colonne médicament -->
+            <staticText>
+                <reportElement
+                    x="0" y="0"
+                    width="300" height="28"/>
+
+                <box leftPadding="5">
+                    <pen lineWidth="0.8"/>
+                </box>
+
+                <textElement
+                    textAlignment="Center"
+                    verticalAlignment="Middle">
+                    <font fontName="SansSerif"
+                          size="10"
+                          isBold="true"/>
+                </textElement>
+
+                <text><![CDATA[Médicament]]></text>
+            </staticText>
+
+            <!-- Colonne posologie -->
+            <staticText>
+                <reportElement
+                    x="300" y="0"
+                    width="215" height="28"/>
+
+                <box leftPadding="5">
+                    <pen lineWidth="0.8"/>
+                </box>
+
+                <textElement
+                    textAlignment="Center"
+                    verticalAlignment="Middle">
+                    <font fontName="SansSerif"
+                          size="10"
+                          isBold="true"/>
+                </textElement>
+
+                <text><![CDATA[Posologie / Dose]]></text>
+            </staticText>
+
+        </band>
+    </columnHeader>
+
+    <!-- ===================== -->
+    <!-- LIGNES DES MÉDICAMENTS -->
+    <!-- ===================== -->
+
+    <detail>
+        <band height="28">
+
+            <!-- Nom du médicament -->
+            <textField isBlankWhenNull="true">
+                <reportElement
+                    x="0" y="0"
+                    width="300" height="28"/>
+
+                <box leftPadding="5">
+                    <pen lineWidth="0.5"/>
+                </box>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <textFieldExpression><![CDATA[$F{medNom}]]></textFieldExpression>
+            </textField>
+
+            <!-- Posologie / dose -->
+            <textField isBlankWhenNull="true">
+                <reportElement
+                    x="300" y="0"
+                    width="215" height="28"/>
+
+                <box leftPadding="5">
+                    <pen lineWidth="0.5"/>
+                </box>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <textFieldExpression><![CDATA[$F{dose}]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </detail>
+
+    <!-- ===================== -->
+    <!-- PIED DE L'ORDONNANCE -->
+    <!-- ===================== -->
+
+    <summary>
+        <band height="100">
+
+            <staticText>
+                <reportElement
+                    style="Texte"
+                    x="0" y="15"
+                    width="515" height="25"/>
+
+                <textElement verticalAlignment="Middle"/>
+
+                <text><![CDATA[Veuillez respecter les instructions du personnel soignant.]]></text>
+            </staticText>
+
+            <!-- Signature et cachet -->
+            <staticText>
+                <reportElement
+                    style="SousTitre"
+                    x="315" y="55"
+                    width="200" height="20"/>
+
+                <textElement textAlignment="Center"/>
+
+                <text><![CDATA[Signature et cachet]]></text>
+            </staticText>
+
+            <line>
+                <reportElement
+                    x="345" y="80"
+                    width="150" height="1"/>
+
+                <graphicElement>
+                    <pen lineWidth="0.8"/>
+                </graphicElement>
+            </line>
+
+        </band>
+    </summary>
+
+</jasperReport>

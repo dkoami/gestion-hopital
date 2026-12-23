@@ -45,7 +45,7 @@ public class MedicamentService {
 			throw new RuntimeException("Consultation non trouvée");
 		}
 
-		PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+		PatientReponse patient = patientFeignClient.afficherPatientMemeArchive(pid);
 
 		Medicament medicament = new Medicament();
 		medicament.setConsultation(consultation);
@@ -67,7 +67,7 @@ public class MedicamentService {
 			Consultation consultation = consultationRepo.findById(cid)
 					.orElseThrow(() -> new RuntimeException("Consultation introuvable"));
 			UUID pid = consultation.getPid();
-			PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+			PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(pid);
 			if (patient == null) {
 				log.warn("patient introuvable ", pid);
 				throw new RuntimeException("patient non trouvé");
@@ -87,7 +87,7 @@ public class MedicamentService {
 			Consultation consultation = consultationRepo.findById(cid)
 					.orElseThrow(() -> new RuntimeException("Consultation introuvable"));
 			UUID pid = consultation.getPid();
-			PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+			PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(pid);
 			if (patient == null) {
 				log.warn("patient introuvable ", pid);
 				throw new RuntimeException("patient non trouvé");
@@ -125,7 +125,7 @@ public class MedicamentService {
 	private MedicamentReponse.PatientDetails chargerPatientDetails(UUID pid) {
 	    MedicamentReponse.PatientDetails details = new MedicamentReponse.PatientDetails();
 	    try {
-	        PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+	        PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(pid);
 	        if (patient != null) {
 	            details.setPnom(patient.getPnom());
 	            details.setPrenom(patient.getPrenom());

@@ -15,11 +15,13 @@ import sn.estm.service_consultation.clients.BonReponse;
 import sn.estm.service_consultation.clients.PatientReponse;
 import sn.estm.service_consultation.dto.ConsultationReponse;
 import sn.estm.service_consultation.dto.ConsultationRequete;
+import sn.estm.service_consultation.dto.PatientHospitaliseDTO;
 import sn.estm.service_consultation.entities.Consultation;
 import sn.estm.service_consultation.repositories.ConsultationRepository;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ConsultationService {
 	private final ConsultationRepository consultationRepo;
 	private final PatientFeignClient patientFeignClient;
@@ -59,7 +61,7 @@ public class ConsultationService {
 		return consultationList.stream().map(consul -> {
 			ConsultationReponse.PatientDetails patientDetails = null;
 			try {
-				PatientReponse patient = patientFeignClient.afficheUnPatient(consul.getPid());
+				PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(consul.getPid());
 				if (patient != null) {
 					patientDetails = new ConsultationReponse.PatientDetails(patient.getPnom(), patient.getPrenom(),patient.getNum());
 				}
@@ -71,8 +73,6 @@ public class ConsultationService {
 			return TransfertConsultationAConsultationResponses(consul, patientDetails);
 		}).collect(Collectors.toList());
 	}
-
-	@Transactional
 	public List<ConsultationReponse> rechercherConsultations(String mc) {
 		List<Consultation> consultations;
 		
@@ -81,7 +81,7 @@ public class ConsultationService {
 		} else {
 			mc = mc.trim();
 			try {
-				List<PatientReponse> patients = patientFeignClient.rechercherPatients(mc);
+				List<PatientReponse> patients = patientFeignClient.rechercherAvecArchives(mc);
 				List<UUID> pids = new ArrayList<>();
 				if (patients != null) {
 					for (PatientReponse patient : patients) {
@@ -100,11 +100,12 @@ public class ConsultationService {
 			}
 		}
 
+		
 		// Convertir avec la récupération des détails du patient
 		return consultations.stream().map(consul -> {
 			ConsultationReponse.PatientDetails patientDetails = null;
 			try {
-				PatientReponse patient = patientFeignClient.afficheUnPatient(consul.getPid());
+				PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(consul.getPid());
 				if (patient != null) {
 					patientDetails = new ConsultationReponse.PatientDetails(patient.getPnom(), patient.getPrenom(),patient.getNum());
 				}
@@ -122,7 +123,6 @@ public class ConsultationService {
 			throw new RuntimeException("La consultation du patient avec l'ID de consultation " + cid + " n'existe pas");
 		}
 	}
-
 	public void transferConsultationRequeteAconsultation(Consultation consultation, ConsultationRequete consultationReq) {
 		consultation.setDiagn(consultationReq.getDiagn());
 		consultation.setSymp(consultationReq.getSymp());

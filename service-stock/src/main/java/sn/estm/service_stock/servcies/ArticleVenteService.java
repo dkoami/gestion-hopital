@@ -25,27 +25,47 @@ public class ArticleVenteService {
 	private final ProduitRepository produitRepository;
 	
 	public ArticleVenteReponse AjoutArticle(ArticleVenteDto articleDto) {
-	    Produit produit = produitRepository.findById(articleDto.getProduit().getPrid())
-	            .orElseThrow(() -> new RuntimeException("Produit non trouvé"));
-	                        
-	    if (articleVenteRepository.findBySessionIdAndProduitPridAndVenteIsNull(articleDto.getSessionId(), produit.getPrid()).isPresent()) {
-	        throw new RuntimeException("Produit déjà ajouté au panier");
-	    }  
 
-	    ArticleVente articleVente = new ArticleVente();
-	    transfertArticleVenteDtoAarticleVente(articleDto, articleVente);
-	    articleVente.setProduit(produit); 
-	    articleVente.setPrix(produit.getPrix());
-	    
-	    // Calcul du sous-total
-	    if (articleVente.getPrix() != null && articleVente.getQte() > 0) {
-	        BigDecimal subTotal = articleVente.getPrix().multiply(BigDecimal.valueOf(articleVente.getQte()));
-	        articleVente.setSousTotal(subTotal);
+	    // Vérifier que le produit est renseigné
+	    if (articleDto.getProduit() == null ||articleDto.getProduit().getPrid() == null) {
+	        throw new RuntimeException("Veuillez sélectionner un produit");
 	    }
-	    
-	    // sauvegarde
+	    // Vérifier la quantité
+	    if (articleDto.getQte() == null || articleDto.getQte() <= 0) {
+	        throw new RuntimeException("La quantité doit être supérieure à zéro");
+	    }
+
+	    // Vérifier si le produit existe
+	    Produit produit = produitRepository.findById(articleDto.getProduit().getPrid()).orElseThrow(() ->
+	        new RuntimeException("Produit non trouvé")
+	    );
+
+	    // Vérifier si le produit est déjà dans le panier
+	    if (articleVenteRepository
+	        .findBySessionIdAndProduitPridAndVenteIsNull(
+	            articleDto.getSessionId(),
+	            produit.getPrid()
+	        ).isPresent()) {
+
+	        throw new RuntimeException("Produit déjà ajouté au panier");
+	    }
+
+	    // Créer un nouvel article
+	    ArticleVente articleVente = new ArticleVente();
+
+	    transfertArticleVenteDtoAarticleVente(articleDto, articleVente);
+
+	    articleVente.setProduit(produit);
+	    articleVente.setPrix(produit.getPrix());
+
+	    // Calculer le sous-total
+	    BigDecimal sousTotal = produit.getPrix().multiply(
+	        BigDecimal.valueOf(articleVente.getQte())
+	    );
+	    articleVente.setSousTotal(sousTotal);
+	    // Sauvegarder
 	    ArticleVente savedArticle = articleVenteRepository.save(articleVente);
-	    
+
 	    return transfertArticleVenteAarticleVenteReponse(savedArticle);
 	}
 	// lister tous les articles y compris les non vendu
@@ -55,6 +75,7 @@ public class ArticleVenteService {
 		                                .collect(Collectors.toList());
 	}
 	// lister tous les articles du panier
+	//les article du panier sont les articles dont la vente est null
 	public List<ArticleVenteReponse> panierListe(String sessionId) {
 		return articleVenteRepository.findByVenteIsNullAndSessionId(sessionId)
 				.stream()
@@ -109,6 +130,7 @@ public class ArticleVenteService {
 			reponse.setNomMed(article.getProduit().getNomMed());
 			reponse.setPrix(article.getProduit().getPrix());
 			reponse.setQte(article.getProduit().getQte());
+			reponse.setCateg(article.getProduit().getCategori());
 			articleReponse.setProduitdto(reponse);
 		}
 		return articleReponse;

@@ -1,3 +1,23 @@
 spring:
   application:
     name: service-maternite
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:9999}"
+    
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/chp-kougnoyou}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8080/realms/chp-kougnoyou/protocol/openid-connect/certs}
+  
+server:
+  port: 8889
+  
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    

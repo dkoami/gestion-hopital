@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Bon } from '../../services/bon';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-bon-liste',
@@ -9,6 +10,7 @@ import { Bon } from '../../services/bon';
     RouterLink,
     RouterLinkActive, 
     DecimalPipe,
+    FormsModule,
     DatePipe],
   templateUrl: './bon-liste.html',
   styleUrl: './bon-liste.css',
@@ -44,6 +46,23 @@ export class BonListe implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+    searchTerm: string = '';
+
+  onSearchChange(): void {
+    const term = this.searchTerm.trim();
+
+    if (term.length > 0) {
+      this.bonService. rechercherBons(term).subscribe({
+        next: (data) => {
+          this.bons = data ?? [];   // null si le backend renvoie 204
+          this.cdr.markForCheck();
+        },
+        error: (err) => console.error('Erreur de recherche :', err)
+      });
+    } else {
+      this.chargerBons();           // champ vide : liste complète
+    }
   }
   modifierBon(bid: String): void{
 

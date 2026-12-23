@@ -10,6 +10,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,6 +19,8 @@ import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import sn.estm.service_consultation.jpaConverter.EncryptedLocalDateTimeConverter;
+import sn.estm.service_consultation.jpaConverter.EncryptedStringConverter;
 
 @Entity
 @AllArgsConstructor
@@ -30,15 +33,19 @@ public class Consultation {
     private Long cid;
     private UUID pid;
     private Long bid;
+    @Convert(converter = EncryptedStringConverter.class)
     private String symp;
+    @Convert(converter = EncryptedStringConverter.class)
     private String diagn;
 
 //    @OneToOne(mappedBy = "consultation", cascade = CascadeType.ALL)
 //    private Sejour sejour;
 
+    @Convert(converter = EncryptedLocalDateTimeConverter.class)
     @CreationTimestamp
     private LocalDateTime dateCr;
 
+    @Convert(converter = EncryptedLocalDateTimeConverter.class)
     @UpdateTimestamp
     private LocalDateTime dateM;
 

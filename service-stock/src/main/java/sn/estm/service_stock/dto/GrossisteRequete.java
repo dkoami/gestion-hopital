@@ -17,5 +17,4 @@ public class GrossisteRequete {
 	private LocalDateTime dateCr;
 	private LocalDateTime dateM;
 	private String nomF;
-	private List<CommandeDto> commandeDto;
 }

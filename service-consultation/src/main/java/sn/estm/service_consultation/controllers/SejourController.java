@@ -2,7 +2,9 @@ package sn.estm.service_consultation.controllers;
 
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,16 +16,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
+import sn.estm.service_consultation.dto.PatientHospitaliseDTO;
 import sn.estm.service_consultation.dto.SejourReponse;
 import sn.estm.service_consultation.dto.SejourRequete;
 import sn.estm.service_consultation.services.SejourService;
 
 @RestController
-@RequestMapping("/api/sejour")
+@RequestMapping("/api/sejours")
 @RequiredArgsConstructor
 public class SejourController {
 
 	private final SejourService sejourService;
+	
 	@PostMapping()
 	public ResponseEntity<SejourReponse> ajoutSejour( @RequestBody SejourRequete sejourRequete) {
 		
@@ -47,6 +51,29 @@ public class SejourController {
     @PatchMapping("/{sid}/annuler")
     public ResponseEntity<SejourReponse> annulerSejour(@PathVariable Long sid) {
         return ResponseEntity.ok(sejourService.annulerSejour(sid));
+    }
+    @GetMapping("/{sid}")
+    public ResponseEntity<PatientHospitaliseDTO>afficherDetailsPatientHospitalise(@PathVariable Long sid) {
+        PatientHospitaliseDTO details = sejourService.afficherDetailsPatientHospitalise(sid);
+        return ResponseEntity.ok(details);
+    }
+    @GetMapping("/ordonance/{sid}")
+    public ResponseEntity<byte[]> imprimerOrdonnance(@PathVariable Long sid) throws Exception {
+
+        // Récupérer les informations du patient hospitalisé
+        PatientHospitaliseDTO dto = sejourService.afficherDetailsPatientHospitalise(sid);
+        
+        // Générer le document PDF
+        byte[] pdf = sejourService.genererOrdonnance(dto);
+        
+        // Retourner le PDF au navigateur
+        return ResponseEntity.ok()
+                .header(
+                    HttpHeaders.CONTENT_DISPOSITION,
+                    "inline; filename=\"ordonnance.pdf\""
+                )
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 	@DeleteMapping("/{sid}")
 	public ResponseEntity<?> supprimerPatient(@PathVariable Long sid) {

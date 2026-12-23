@@ -1,0 +1,215 @@
+services:
+
+  # 1. CONFIG SERVER
+  config-server:
+    build: ./hopital-config-server
+    image: hopital/hopital-config-server:latest
+    container_name: config-server
+    ports:
+      - "9999:9999"
+    environment:
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME=dkoami
+      - SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD=${GITHUB_TOKEN}
+    networks:
+      - hopital-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9999"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # 2. EUREKA SERVER
+  eureka-server:
+    build: ./hopital-eureka-server
+    image: hopital/hopital-eureka-server:latest
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      config-server:
+        condition: service_healthy
+    networks:
+      - hopital-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8761"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # 3. GATEWAY
+  gateway:
+    build: ./hopital-gateway
+    image: hopital/hopital-gateway:latest
+    container_name: gateway
+    ports:
+      - "6060:6060"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - hopital-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6060"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # 4. SERVICE PATIENT
+  service-patient:
+    build: ./service-patient
+    image: hopital/service-patient:latest
+    container_name: service-patient
+    ports:
+      - "8887:8887"
+    environment:
+      - CONFIG_SERVER_URL=http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/chp-kougnoyou
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+      - APP_CRYPTO_PASSWORD=${APP_CRYPTO_PASSWORD}
+      - APP_CRYPTO_SALT=${APP_CRYPTO_SALT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks:
+      - hopital-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8887"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  # 5. SERVICES DÉPENDANT DE PATIENT
+  service-constante:
+    build: ./service-constante
+    image: hopital/service-constante:latest
+    container_name: service-constante
+    ports:
+      - "8886:8886"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/chp-kougnoyou
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+      - APP_CRYPTO_PASSWORD=${APP_CRYPTO_PASSWORD}
+      - APP_CRYPTO_SALT=${APP_CRYPTO_SALT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      service-patient:
+        condition: service_healthy
+    networks:
+      - hopital-net
+
+  service-consultation:
+    build: ./service-consultation
+    image: hopital/service-consultation:latest
+    container_name: service-consultation
+    ports:
+      - "8888:8888"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/chp-kougnoyou
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+      - APP_CRYPTO_PASSWORD=${APP_CRYPTO_PASSWORD}
+      - APP_CRYPTO_SALT=${APP_CRYPTO_SALT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      service-patient:
+        condition: service_healthy
+    networks:
+      - hopital-net
+
+  service-maternite:
+    build: ./service-maternite
+    image: hopital/service-maternite:latest
+    container_name: service-maternite
+    ports:
+      - "8889:8889"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/chp-kougnoyou
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+      - APP_CRYPTO_PASSWORD=${APP_CRYPTO_PASSWORD}
+      - APP_CRYPTO_SALT=${APP_CRYPTO_SALT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      service-patient:
+        condition: service_healthy
+    networks:
+      - hopital-net
+
+  # 6. SERVICE STOCK (indépendant de patient)
+  service-stock:
+    build: ./service-stock
+    image: hopital/service-stock:latest
+    container_name: service-stock
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:9999
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/chp-kougnoyou
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/chp-kougnoyou/protocol/openid-connect/certs
+      - APP_CRYPTO_PASSWORD=${APP_CRYPTO_PASSWORD}
+      - APP_CRYPTO_SALT=${APP_CRYPTO_SALT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks:
+      - hopital-net
+
+  # 7. KEYCLOAK
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.5
+    container_name: keycloak
+    restart: unless-stopped
+    command:
+      - start-dev
+    environment:
+      KEYCLOAK_ADMIN: ${KC_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_DB: mariadb
+      KC_DB_URL: jdbc:mariadb://host.docker.internal:3306/keycloak
+      KC_DB_USERNAME: root
+      KC_DB_PASSWORD: ""
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hopital-net
+
+networks:
+  hopital-net:
+    driver: bridge

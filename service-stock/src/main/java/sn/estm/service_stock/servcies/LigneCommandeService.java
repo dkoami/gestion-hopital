@@ -1,73 +1,61 @@
 package sn.estm.service_stock.servcies;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import sn.estm.service_stock.dto.LigneCommandeDto;
+import sn.estm.service_stock.Enum.StatusCommande;
 import sn.estm.service_stock.dto.LigneCommandeReponse;
 import sn.estm.service_stock.entities.LigneCommande;
 import sn.estm.service_stock.entities.Produit;
 import sn.estm.service_stock.repositories.LigneCommandeRepository;
+import sn.estm.service_stock.repositories.ProduitRepository;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class LigneCommandeService {
 
-    private final LigneCommandeRepository ligneRepo;
-    private final ProduitService produitService;
+	private final LigneCommandeRepository ligneRepo;
+	private final ProduitRepository produitRepo;
 
-    @Transactional
-    public LigneCommandeReponse ajoutLigne(LigneCommandeDto ligneRequete) {
+	// Afficher uniquement les lignes des commandes en cours
+    public List<LigneCommandeReponse> afficherLigneCommande() {
 
-        // Vérification du produit
-        if (ligneRequete.getProduit() == null) {
-            throw new IllegalArgumentException("Le produit est obligatoire");
-        }
-        String nomProduit = ligneRequete.getProduit().getNomMed();
-        Long categoriId = ligneRequete.getProduit().getCategori().getCaid();
-        // Recherche du produit en base
-        Produit produit =produitService.trouveProduitAvecCategori(nomProduit,categoriId);
-        // Si le produit existe
-        if (produit != null) {
-            log.info("Le produit existe déjà : {}",produit.getNomMed());
-        } else {
-            throw new IllegalArgumentException("Produit non trouvé : " + nomProduit);
-        }
-        
-        // Création de la ligne
-        LigneCommande ligneCommande = new LigneCommande();
-        ligneCommande.setProduit(produit);
-        ligneCommande.setPrix(ligneRequete.getPrix());
-        ligneCommande.setQte(ligneRequete.getQte());
-        
-        // Calcul du sous-total
-        
-        double sousTotal =ligneRequete.getPrix()* ligneRequete.getQte();
-        ligneCommande.setSousTotal(sousTotal);
-        
-        // Association à la commande
-        ligneCommande.setCommande(ligneRequete.getCommande());
-
-        // Sauvegarde
-        LigneCommande ligneSave = ligneRepo.save(ligneCommande);
-
-        return mapToLigneCommandeReponse(ligneSave);
+        return ligneRepo.findByCommande_Status(StatusCommande.ENCOUR)
+                .stream()
+                .map(ligne -> {
+                    Long produitId = ligne.getProduit().getPrid();
+                    Produit produit = produitRepo.findById(produitId)
+                            .orElseThrow(() ->
+                                new RuntimeException(
+                                    "Produit introuvable : " + produitId)
+                            );
+                    return mapToLigneReponse(ligne, produit);
+                })
+                .toList();
     }
+    public void supprimerLigneCommande(Long ligneId) {
 
-    public LigneCommandeReponse mapToLigneCommandeReponse(
-            LigneCommande ligneCommande) {
+        LigneCommande ligne = ligneRepo.findById(ligneId)
+                .orElseThrow(() ->
+                    new RuntimeException("Ligne de commande introuvable : " + ligneId));
 
-        LigneCommandeReponse reponse =
-                new LigneCommandeReponse();
+        // Vérifier que la commande est bien en cours
+        if (ligne.getCommande().getStatus() != StatusCommande.ENCOUR) {
+            throw new RuntimeException(
+                "Impossible de supprimer : la commande n'est plus en cours");
+        }
 
-        reponse.setPrix(ligneCommande.getPrix());
-        reponse.setProduit(ligneCommande.getProduit());
-        reponse.setCommande(ligneCommande.getCommande());
-        reponse.setQte(ligneCommande.getQte());
-
-        return reponse;
+        ligneRepo.delete(ligne);
     }
+	public LigneCommandeReponse mapToLigneReponse(LigneCommande ligne, Produit produit) {
+	    LigneCommandeReponse reponse = new LigneCommandeReponse();
+	    reponse.setPrix(ligne.getPrix());
+	    reponse.setQte(ligne.getQte());
+	    reponse.setSousTotal(ligne.getSousTotal());
+	    reponse.setProduit(produit);
+	    return reponse;
+	}
+	
 }

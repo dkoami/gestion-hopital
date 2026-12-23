@@ -1,6 +1,7 @@
 package sn.estm.service_patient.repositories;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,6 @@ public interface PatientRypository extends JpaRepository<Patient,UUID>{
             "LOWER(p.pnom) LIKE LOWER(CONCAT('%', :mc, '%')) OR " +
             "LOWER(p.prenom) LIKE LOWER(CONCAT('%', :mc, '%'))")
      List<Patient> chercherParMotCle(@Param("mc") String mc);
+    List<Patient> findByActifTrue();
+    Optional<Patient> findByPidAndActifTrue(UUID pid);
 }

@@ -20,7 +20,6 @@ app-sidebar .sb-sidenav {
 body.sb-sidenav-toggled app-sidebar {
   margin-left: -15rem;
 }
-
 /* Petit écran : sidebar cachée par défaut, visible quand toggled */
 @media (max-width: 991.98px) {
   app-sidebar {

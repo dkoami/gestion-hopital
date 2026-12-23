@@ -1,6 +1,7 @@
 package sn.estm.service_stock.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.NotBlank;
@@ -27,5 +28,5 @@ public class ProduitRequete {
 	private Integer qte;
 	private Boolean active=true;
 	private Categori categori;
-	private LocalDateTime date;
+	private LocalDate date;
 }

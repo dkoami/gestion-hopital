@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  width: calc(100% + 48px); /* Compense les espaces gauche et droit du parent (24px de chaque côté) */
+  margin-left: -24px;      /* Colle parfaitement contre la sidebar noire à gauche */
+  margin-top: -24px;       /* Remonte pour se coller sous la barre de navigation du haut */
+}
+
+.container-fluid {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.cpn-main-card {
+  border-radius: 0 !important; /* Retire les coins arrondis pour épouser proprement les angles */
+  width: 100%;
+}
+.patient-avatar img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.patient-avatar img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  filter: grayscale(100%);
+}

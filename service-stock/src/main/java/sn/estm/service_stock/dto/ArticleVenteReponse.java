@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import sn.estm.service_stock.entities.Categori;
 import sn.estm.service_stock.entities.Produit;
 import sn.estm.service_stock.entities.Vente;
 
@@ -20,4 +21,5 @@ public class ArticleVenteReponse {
 	 private BigDecimal sousTotal;
 	 private Vente vente;
 	 private ProduitReponse produitdto;
+	 private Categori categ;
 }

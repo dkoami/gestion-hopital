@@ -1,0 +1,125 @@
+
+<div class="container-fluid">
+
+  <!-- En-tête -->
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-0 text-gray-800">Enregistrement du conjoint</h1>
+      <p class="mb-0 text-muted">
+        Ajouter les informations du conjoint de la patiente.
+      </p>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="card shadow mb-4">
+
+    <div class="card-header py-3 d-flex align-items-center">
+      <h6 class="m-0 font-weight-bold text-primary">
+        <i class="fas fa-user-plus mr-2"></i>
+        Informations du conjoint
+      </h6>
+    </div>
+
+    <div class="card-body">
+
+      <form #form="ngForm" (ngSubmit)="enregistrer()">
+
+        <div class="row">
+
+          <!-- Nom de l'époux -->
+          <div class="col-md-12 mb-3">
+            <label for="nomEp">
+              Nom de l'époux <span class="text-danger">*</span>
+            </label>
+
+            <input
+              type="text"
+              id="nomEp"
+              name="nomEp"
+              class="form-control"
+              placeholder="Saisir le nom de l'époux"
+              [(ngModel)]="conjoint.nomEp"
+              required
+              #nomEp="ngModel">
+
+            @if (nomEp.invalid && nomEp.touched) {
+            <small class="text-danger">
+                Le nom de l'époux est obligatoire.
+            </small>
+}
+          </div>
+
+          <!-- Enfants vivants -->
+          <div class="col-md-6 mb-3">
+            <label for="enfV">Enfants vivants</label>
+
+            <input
+              type="number"
+              id="enfV"
+              name="enfV"
+              class="form-control"
+              [(ngModel)]="conjoint.enfV"
+              min="0">
+          </div>
+
+          <!-- Enfants décédés -->
+          <div class="col-md-6 mb-3">
+            <label for="enfM">Enfants décédés</label>
+
+            <input
+              type="number"
+              id="enfM"
+              name="enfM"
+              class="form-control"
+              [(ngModel)]="conjoint.enfM"
+              min="0">
+          </div>
+
+          <!-- Instruction -->
+          <div class="col-md-6 mb-3">
+            <label for="instrc">Instruction</label>
+
+            <input
+              type="text"
+              id="instrc"
+              name="instrc"
+              class="form-control"
+              placeholder="Ex : Primaire, Secondaire..."
+              [(ngModel)]="conjoint.instrc">
+          </div>
+
+          <!-- Profession -->
+          <div class="col-md-6 mb-3">
+            <label for="prof">Profession</label>
+
+            <input
+              type="text"
+              id="prof"
+              name="prof"
+              class="form-control"
+              placeholder="Profession du conjoint"
+              [(ngModel)]="conjoint.prof">
+          </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="form.invalid">
+            <i class="fas fa-save mr-1"></i>
+            Enregistrer le conjoint
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>

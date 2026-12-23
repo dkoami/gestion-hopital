@@ -1,6 +1,7 @@
 package sn.estm.service_stock.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
@@ -16,7 +17,6 @@ public class ProduitReponse {
 	 private String nomMed;
 	 private BigDecimal prix;
 	 private Integer qte;
-	 private Boolean active=true;
 	 private CategoriReponse categori;
-	 private LocalDateTime date;
+	 private Categori categ; 
 }

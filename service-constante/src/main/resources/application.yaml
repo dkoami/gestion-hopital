@@ -1,19 +1,27 @@
 spring:
   application:
     name: service-constante
-  datasource:
-    url: jdbc:mysql://localhost:3306/constantedb?createDatabaseIfNotExist=true
-    username: root
-    password:
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:9999}"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/chp-kougnoyou}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8080/realms/chp-kougnoyou/protocol/openid-connect/certs}
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      jakarta:
-        persistence:
-          validation:
-            mode: none
-            
 server:
   port: 8886
+
+  
+app:
+  crypto:
+    password: ${APP_CRYPTO_PASSWORD}
+    salt: ${APP_CRYPTO_SALT}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true

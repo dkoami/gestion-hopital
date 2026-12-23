@@ -7,11 +7,11 @@ import { Observable } from 'rxjs/internal/Observable';
 })
 export class Consultation {
    private http= inject(HttpClient)
-   private apiUrl = 'http://localhost:8888/api/consultation';
-   private apiUrls = 'http://localhost:8887/api/patient';
+   private apiUrl = 'http://localhost:6060/api/consultations';
+   private apiUrls = 'http://localhost:6060/api/patients';
 
    ajouter(pid: string, consultationRequete: any): Observable<any>{
-    return this.http.post<any>(`${this.apiUrl}/${pid}`, consultationRequete);
+    return this.http.post<any>(`${this.apiUrl}/archives/${pid}`, consultationRequete);
    }
     listerPatient(): Observable<any>{
     return this.http.get(`${this.apiUrls}`)

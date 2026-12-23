@@ -7,8 +7,8 @@ import { Observable } from 'rxjs/internal/Observable';
 })
 export class Medicament {
   private http = inject(HttpClient)
-  private apiUrl = 'http://localhost:8888/api/medicament';
-  private apiUrls = 'http://localhost:8887/api/patient';
+  private apiUrl = 'http://localhost:6060/api/medicaments';
+  private apiUrls = 'http://localhost:6060/api/patients';
   ajouter(medicament: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/ajout`, medicament)
   }

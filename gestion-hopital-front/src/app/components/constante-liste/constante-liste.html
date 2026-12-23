@@ -11,6 +11,24 @@
       </h6>
     </div>
 
+    <!-- AJOUT : barre de recherche -->
+    <div class="p-3 border-bottom">
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+        <input
+          type="search"
+          class="form-control"
+          placeholder="Rechercher par nom ou prénom du patient..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()" />
+        @if (searchTerm) {
+          <button type="button" class="btn btn-outline-secondary" (click)="searchTerm = ''; onSearchChange()">
+            Effacer
+          </button>
+        }
+      </div>
+    </div>
+
     <div class="card-body p-0">
 
       @if (loading) {
@@ -23,7 +41,10 @@
 
       @if (!loading && !errorMessage) {
         @if (constantes.length === 0) {
-          <p class="text-center text-muted my-4">Aucune constante enregistrée.</p>
+          <!-- AJOUT : message adapté à la recherche -->
+          <p class="text-center text-muted my-4">
+            {{ searchTerm ? 'Aucune constante ne correspond à « ' + searchTerm + ' ».' : 'Aucune constante enregistrée.' }}
+          </p>
         } @else {
           <div class="table-responsive">
             <table class="table table-striped align-middle mb-0">

@@ -1,9 +1,14 @@
 package sn.estm.service_stock.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import sn.estm.service_stock.Enum.StatusCommande;
 import sn.estm.service_stock.entities.LigneCommande;
 
-public interface LigneCommandeRepository extends JpaRepository<LigneCommande,Long>{
-
+@Repository
+public interface LigneCommandeRepository extends JpaRepository<LigneCommande, Long>{
+	List<LigneCommande> findByCommande_Status(StatusCommande status);
 }

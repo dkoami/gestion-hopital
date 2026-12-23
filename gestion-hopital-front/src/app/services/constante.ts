@@ -8,11 +8,11 @@ import { Observable } from 'rxjs/internal/Observable';
 export class Constante {
 
   private http= inject(HttpClient)
-  private apiUrl = 'http://localhost:8886/api/constante';
-  private apiUrls = 'http://localhost:8887/api/patient';
+  private apiUrl = 'http://localhost:6060/api/constantes';
+  private apiUrls = 'http://localhost:6060/api/patients';
 
   ajouter(pid: string,constant:any): Observable<any>{
-    return this.http.post(`${this.apiUrl}/${pid}`, constant);
+    return this.http.post(`${this.apiUrl}/archives/${pid}`, constant);
   }
     obtenir(id: string): Observable<any> {
     return this.http.get(`${this.apiUrls}/${id}`);
@@ -22,6 +22,9 @@ export class Constante {
   }
    obtenirUneconstante(id: string): Observable<any> {
     return this.http.get(`${this.apiUrl}/${id}`);
+  }
+  rechercher(motCle: string) {
+  return this.http.get<any[]>(this.apiUrl, { params: { motCle } });
   }
    modifier(id: string, constante: any): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, constante);

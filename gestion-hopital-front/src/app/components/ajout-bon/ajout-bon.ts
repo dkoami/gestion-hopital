@@ -132,15 +132,13 @@ export class AjoutBon implements OnInit {
       return;
     }
 
-    const bonPayload = {
-      prix: this.bonModel.prix,
-      nomPartiP: this.bonModel.nomPartiP,
-      designation: this.bonModel.designation,
-      typeconsultation: this.bonModel.typeConsultation,
-      patient: {
-        pid: this.bonModel.pid
-      }
-    };
+  const bonPayload = {
+    prix: this.bonModel.prix,
+    nomPartiP: this.bonModel.nomPartiP,
+    designation: this.bonModel.designation,
+    typeconsultation: this.bonModel.typeConsultation,
+    patientId: this.bonModel.pid
+  };
 
     this.bonservice.ajouter(bonPayload).subscribe({
       next: (response) => {

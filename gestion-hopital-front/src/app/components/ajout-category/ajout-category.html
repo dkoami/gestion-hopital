@@ -1,0 +1,37 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Ajouter une catégorie</h5>
+        </div>
+
+        <div class="card-body">
+          <form #catForm="ngForm" (ngSubmit)="ajout(catForm)">
+            <div class="mb-3">
+              <label for="libCateg" class="form-label">Libellé de la catégorie</label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="libCateg.invalid && libCateg.touched"
+                id="libCateg"
+                name="libCateg"
+                placeholder="Ex : antibiotique"
+                ngModel
+                required
+                #libCateg="ngModel"
+              />
+              @if (libCateg.invalid && libCateg.touched) {
+                <div class="invalid-feedback">Le libellé est obligatoire.</div>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" [disabled]="catForm.invalid">
+              Ajouter
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

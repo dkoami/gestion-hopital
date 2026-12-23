@@ -1,7 +1,9 @@
 package sn.estm.service_constante.services;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -61,7 +63,7 @@ public class ConstanteService {
 		return constanteList.stream().map(constante -> {
 			ConstanteReponse.PatientDetails patientDetails = null;
 			UUID pid = constante.getPid();
-			PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+			PatientReponse patient = patientFeignClient.afficherPatientMemeArchive(pid);
 			if (patient == null) {
 				throw new RuntimeException("patient non trouvé");
 			}
@@ -76,7 +78,7 @@ public class ConstanteService {
 		Constante constante = constanteRepo.findById(constid)
 				.orElseThrow(() -> new RuntimeException("La constante avec l'ID " + constid + " n'existe pas"));
 
-		PatientReponse patient = patientFeignClient.afficheUnPatient(constante.getPid());
+		PatientReponse patient = patientFeignClient.afficherPatientMemeArchive(constante.getPid());
 		if (patient == null) {
 			throw new RuntimeException("patient non trouvé");
 		}
@@ -95,40 +97,37 @@ public class ConstanteService {
 	}
 
 	public List<ConstanteReponse> listeDesConstantePatient(String motCle) {
+	    String mc = (motCle == null) ? "" : motCle.trim();
 
-		List<Constante> constantes = constanteRepo.findAll();
+	    // Sans mot-clé : toutes les constantes
+	    if (mc.isEmpty()) {
+	        Map<UUID, PatientReponse> cache = new HashMap<>();   // évite de redemander le même patient
+	        return constanteRepo.findAll().stream().map(constante -> {
+	            PatientReponse patient = cache.computeIfAbsent(
+	                    constante.getPid(), patientFeignClient::afficherPatientMemeArchive);
+	            ConstanteReponse.PatientDetails details = (patient == null) ? null
+	                    : new ConstanteReponse.PatientDetails(patient.getPnom(), patient.getPrenom());
+	            return transfertConstanteAConstanteResponses(constante, details);
+	        }).collect(Collectors.toList());
+	    }
 
-		// Sans mot-clé : afficher toutes les constantes
-		if (motCle == null || motCle.trim().isEmpty()) {
-			return constantes.stream().map(constante -> {
-				PatientReponse patient = patientFeignClient.afficheUnPatient(constante.getPid());
+	    // Avec mot-clé : on cherche d'abord les patients
+	    List<PatientReponse> patients = patientFeignClient.rechercherAvecArchives(mc);
+	    if (patients == null || patients.isEmpty()) {
+	        return List.of();
+	    }
 
-				ConstanteReponse.PatientDetails details = patient == null ? null
-						: new ConstanteReponse.PatientDetails(patient.getPnom(), patient.getPrenom());
+	    Map<UUID, PatientReponse> patientsParPid = patients.stream()
+	            .collect(Collectors.toMap(PatientReponse::getPid, p -> p, (a, b) -> a));
 
-				return transfertConstanteAConstanteResponses(constante, details);
-			}).collect(Collectors.toList());
-		}
-
-		// Rechercher les patients dans patient-service
-		List<PatientReponse> patients = patientFeignClient.rechercherPatients(motCle.trim());
-
-		// Extraire les identifiants des patients trouvés
-		List<UUID> pids = patients.stream().map(PatientReponse::getPid) // Adapter si le getter diffère
-				.collect(Collectors.toList());
-
-		// Conserver uniquement les constantes de ces patients
-		return constantes.stream().filter(constante -> pids.contains(constante.getPid())).map(constante -> {
-			PatientReponse patient = patients.stream().filter(p -> p.getPid().equals(constante.getPid())).findFirst()
-					.orElse(null);
-
-			ConstanteReponse.PatientDetails details = new ConstanteReponse.PatientDetails(patient.getPnom(),
-					patient.getPrenom());
-
-			return transfertConstanteAConstanteResponses(constante, details);
-		}).collect(Collectors.toList());
+	    // On ne charge que les constantes de ces patients
+	    return constanteRepo.findByPidIn(patientsParPid.keySet()).stream().map(constante -> {
+	        PatientReponse patient = patientsParPid.get(constante.getPid());
+	        ConstanteReponse.PatientDetails details =
+	                new ConstanteReponse.PatientDetails(patient.getPnom(), patient.getPrenom());
+	        return transfertConstanteAConstanteResponses(constante, details);
+	    }).collect(Collectors.toList());
 	}
-
 	public Optional<ConstanteReponse> miseAjourConstante(Long constid, ConstanteRequete constanteReq) {
 		return constanteRepo.findById(constid).map(existeConstante -> {
 			transferConstanteRequeteAConstante(existeConstante, constanteReq);

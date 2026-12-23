@@ -1,17 +1,31 @@
 package sn.estm.service_consultation.services;
 
+import java.io.InputStream;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import sn.estm.service_consultation.Enums.StatutSejour;
 import sn.estm.service_consultation.client.config.PatientFeignClient;
 import sn.estm.service_consultation.clients.PatientReponse;
+import sn.estm.service_consultation.dto.MedicamentReponse;
+import sn.estm.service_consultation.dto.PatientHospitaliseDTO;
+import sn.estm.service_consultation.dto.RendezVousReponse;
 import sn.estm.service_consultation.dto.SejourReponse;
 import sn.estm.service_consultation.dto.SejourRequete;
 import sn.estm.service_consultation.entities.Consultation;
@@ -24,6 +38,8 @@ import sn.estm.service_consultation.repositories.SejourRepository;
 @RequiredArgsConstructor
 public class SejourService {
 
+
+	private final ResourceLoader resourceLoader;
 	private final PatientFeignClient patientFeignClient;
 	private final ConsultationRepository consultationRepo;
 	private final SejourRepository sejourRepo;
@@ -51,7 +67,7 @@ public class SejourService {
 	        );
 
 	    UUID pid = consultation.getPid();
-	    PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+	    PatientReponse patient = patientFeignClient.afficherPatientMemeArchive(pid);
 	    if (patient == null) {
 	        throw new RuntimeException("Patient non trouvé.");
 	    }
@@ -75,7 +91,7 @@ public class SejourService {
 			}
 
 			UUID pid = sejour.getConsultation().getPid();
-			PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+			PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(pid);
 
 			SejourReponse.PatientDetails patientDetails = new SejourReponse.PatientDetails();
 			patientDetails.setPnom(patient.getPnom());
@@ -94,7 +110,7 @@ public class SejourService {
 			throw new RuntimeException("Consultation ou patient introuvable pour ce séjour.");
 		}
 
-		PatientReponse patient = patientFeignClient.afficheUnPatient(sejour.getConsultation().getPid());
+		PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(sejour.getConsultation().getPid());
 
 		if (patient == null) {
 			throw new RuntimeException("Patient introuvable.");
@@ -165,8 +181,146 @@ public class SejourService {
 			throw new RuntimeException("Le sejour avec l'ID " + sid + " n'existe pas");
 		}
 	}
+	
+	public PatientHospitaliseDTO afficherDetailsPatientHospitalise(Long sid) { 
+		Sejour sejour=sejourRepo.findById(sid)
+				.orElseThrow(()->
+					new RuntimeException("sejour introuvable"+sid)
+				);
+		 if (sejour.getConsultation() == null) {
+	            throw new RuntimeException(
+	                "Aucune consultation associée à ce séjour."
+	            );
+	        }
+		 Consultation consultation= sejour.getConsultation();
+		 
+		 // chargement du sejour dans la dto
+		 PatientHospitaliseDTO dto = new PatientHospitaliseDTO();
+		 dto.setDateCrSej(sejour.getDateCr());
+		 dto.setDateSortie(sejour.getDateSortie());
+		 dto.setStatut(sejour.getStatut());
+		 
+		 // chargement du consultation dans la dto
+		 dto.setCid(consultation.getCid());
+		 dto.setSymp(consultation.getSymp());
+		 dto.setDiagn(consultation.getDiagn());
+		 dto.setDateCr(consultation.getDateCr());
+		 
+		 //chargement du patient dans la dto
+		 UUID pid= consultation.getPid();
+		 PatientReponse patient = patientFeignClient.afficherPatientMemeArchive(pid);
+		 dto.setNum(patient.getNum());
+		 dto.setNom(patient.getPnom());
+		 dto.setPrenom(patient.getPrenom());
+		 
+		 //chargement du Médicaments prescrits dans la dto
+		 
+		 dto.setMedicaments(
+				    consultation.getMedicaments().stream()
+				        .map(m -> {
+				            MedicamentReponse mediDto = new MedicamentReponse();
+				            mediDto.setMedNom(m.getMedNom());
+				            mediDto.setDose(m.getDose());
+				            return mediDto;
+				        })
+				        .toList()
+				);
+		 dto.setRendezVous(
+				 consultation.getRendezVous().stream()
+				         .map(r->{
+				            RendezVousReponse rendDto= new RendezVousReponse();
+				            rendDto.setDebut(r.getDebut());
+				            rendDto.setFin(r.getFin());
+				            rendDto.setStatus(r.getStatus());
+				            rendDto.setTexte(r.getTexte());
+				            return rendDto;
+				             }).toList()		 
+				 );
+		return dto;   
+	}
+	
 
-	public void transferSejourRequeteAsejour(Sejour sejour, SejourRequete sejourReq) {
+public byte[] genererOrdonnance(PatientHospitaliseDTO dto) throws Exception {
+
+    Resource resource = resourceLoader.getResource(
+        "classpath:reports/ordonnance.jrxml"
+    );
+
+    if (!resource.exists()) {
+        throw new IllegalStateException(
+            "Le fichier /reports/ordonnance.jrxml est introuvable dans le classpath."
+        );
+    }
+
+    try (InputStream rapportSource = resource.getInputStream()) {
+
+        JasperReport rapport =
+            JasperCompileManager.compileReport(rapportSource);
+
+        // Paramètres du patient
+        Map<String, Object> parametres = new HashMap<>();
+
+        parametres.put("nomPatient", dto.getNom());
+        parametres.put("prenomPatient", dto.getPrenom());
+
+        parametres.put(
+            "numeroPatient",
+            dto.getNum() == null ? "" : dto.getNum().toString()
+        );
+
+        // Conversion de la date en String
+        String dateConsultation = "";
+
+        if (dto.getDateCr() != null) {
+            dateConsultation = dto.getDateCr().format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+            );
+        }
+
+        parametres.put("dateConsultation", dateConsultation);
+
+        // Préparation des médicaments
+        List<Map<String, Object>> medicaments =
+            dto.getMedicaments() == null
+                ? new java.util.ArrayList<>()
+                : dto.getMedicaments().stream()
+                    .map(m -> {
+                        Map<String, Object> ligne = new HashMap<>();
+                        ligne.put("medNom", m.getMedNom());
+                        ligne.put("dose", m.getDose());
+                        return ligne;
+                    })
+                    .collect(Collectors.toList());
+
+        JRMapCollectionDataSource source =
+            new JRMapCollectionDataSource(
+                new java.util.ArrayList<Map<String, ?>>(
+                    medicaments
+                )
+            );
+
+        // Remplissage du rapport
+        JasperPrint document = JasperFillManager.fillReport(
+            rapport,
+            parametres,
+            source
+        );
+
+        // Génération du PDF
+        return JasperExportManager.exportReportToPdf(document);
+
+    } catch (Exception e) {
+        System.err.println(
+            "Erreur détaillée lors de la génération de l'ordonnance : "
+                + e.getMessage()
+        );
+
+        e.printStackTrace();
+        throw e;
+    }
+}
+
+		public void transferSejourRequeteAsejour(Sejour sejour, SejourRequete sejourReq) {
 		sejour.setDateCr(LocalDate.now());
 		sejour.setConsultation(sejour.getConsultation());
 	}

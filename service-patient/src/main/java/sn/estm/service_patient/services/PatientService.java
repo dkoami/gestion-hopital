@@ -36,6 +36,7 @@ public class PatientService {
         	Patient patient = new Patient();
             TransferPatientRequeteApatient( patient,patientRequete);
             patient.setNum(numAleatoire);
+            patient.setActif(true);
             Patient savePatient = patientRepo.save(patient);
             return TrasferPatientApatientReponse(savePatient);
         }
@@ -54,21 +55,41 @@ public class PatientService {
 	
 	public List<PatientReponse> listePatients(){
 		return patientRepo.findAll().stream()
-				.map(this::TrasferPatientApatientReponse)
-				.collect(Collectors.toList());
+	            .filter(Patient::isActif)
+	            .map(this::TrasferPatientApatientReponse)
+	            .collect(Collectors.toList());
 	}
+	
+	public PatientReponse afficherPatientMemeArchive(UUID id) {
+	    Patient patient = patientRepo.findById(id)
+	            .orElseThrow(()-> new RuntimeException("\"Patient introuvable : \" + id:"+ id));
+	    return TrasferPatientApatientReponse(patient);
+	}
+	
+	public List<PatientReponse> rechercherTousPatients(String motCle, boolean inclureArchives) {
+	    List<Patient> base = (motCle == null || motCle.trim().isEmpty())
+	            ? patientRepo.findAll()
+	            : patientRepo.chercherParMotCle(motCle.trim());
+
+	    return base.stream()
+	            .filter(p -> inclureArchives || p.isActif())
+	            .map(this::TrasferPatientApatientReponse)
+	            .collect(Collectors.toList());
+	}
+	
 	public PatientReponse afficherUnPatient(UUID id) {
-		return patientRepo.findById(id)
-				.map(this::TrasferPatientApatientReponse)
-				.orElseThrow(()-> new RuntimeException("Patient non trouvé :" + id));
-		
+	    Patient patient = patientRepo.findById(id)
+	            .filter(Patient::isActif)
+	            .orElseThrow(() -> new RuntimeException("Patient non trouvé ou archivé : " + id));
+	    return TrasferPatientApatientReponse(patient);
 	}
 	public List<PatientReponse> rechercherPatients(String motCle) {
-	    if (motCle == null || motCle.trim().isEmpty()) {
-	        return listePatients(); // Si le mot-clé est vide, on renvoie tous les patients
-	    }
-	    
-	    return patientRepo.chercherParMotCle(motCle.trim()).stream()
+	    List<Patient> base = (motCle == null || motCle.trim().isEmpty())
+	            ? patientRepo.findAll()
+	            : patientRepo.chercherParMotCle(motCle.trim());
+
+	    return base.stream()
+	            .filter(Patient::isActif)
 	            .map(this::TrasferPatientApatientReponse)
 	            .collect(Collectors.toList());
 	}
@@ -97,6 +118,7 @@ public class PatientService {
 	}
 	public PatientReponse TrasferPatientApatientReponse(Patient patient) {
 		PatientReponse patientReponse= new PatientReponse();
+		patientReponse.setActif(patient.isActif());
 		patientReponse.setPid(patient.getPid());
 		patientReponse.setPnom(patient.getPnom());
 		patientReponse.setPrenom(patient.getPrenom());
@@ -110,12 +132,11 @@ public class PatientService {
 		return patientReponse;
 	}
 	 public void suprimerPatient(UUID pid) {
-	        if (patientRepo.findById(pid).isPresent()) {
-	            patientRepo.deleteById(pid);
-	        } else {
-	        	 throw new RuntimeException(
-	        	            "Le patient avec l'ID " + pid + " n'existe pas"
-	        	        );
-	        }
+		 Patient patient = patientRepo.findById(pid)
+					.orElseThrow(() -> new RuntimeException("Le patient avec l'ID " + pid + " n'existe pas"));
+
+			patient.setActif(false);
+			patient.setDateM(LocalDateTime.now());
+			patientRepo.save(patient);
 	    }
 }

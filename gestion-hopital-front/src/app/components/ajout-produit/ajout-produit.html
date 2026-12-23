@@ -1,0 +1,127 @@
+<div class="container-fluid py-4">
+
+    <!-- En-tête -->
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">
+            <i class="fa-solid fa-capsules text-primary me-2"></i>
+            Ajouter un produit
+        </h3>
+        <p class="text-muted mb-0">
+            Enregistrer un nouveau médicament dans le stock de la pharmacie.
+        </p>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-circle-plus me-2"></i>
+                Informations du médicament
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form #formProduit="ngForm" (ngSubmit)="ajout(formProduit.value)">
+
+                <div class="row g-4">
+
+                    <!-- Désignation -->
+                    <div class="col-md-6">
+                        <label for="nomMed" class="form-label fw-semibold">
+                            Désignation du médicament
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" id="nomMed" name="nomMed" class="form-control"
+                            placeholder="Ex. Paracétamol 500 mg" ngModel required #nomMed="ngModel">
+
+                        <div class="text-danger small mt-1" *ngIf="nomMed.invalid && nomMed.touched">
+                            La désignation est obligatoire.
+                        </div>
+                    </div>
+
+                    <!-- Prix -->
+                    <div class="col-md-6">
+                        <label for="prix" class="form-label fw-semibold">
+                            Prix unitaire
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group">
+                            <input type="number" id="prix" name="prix" class="form-control" placeholder="Ex. 500"
+                                min="0" step="0.01" ngModel required [min]="0.01" #prix="ngModel">
+
+                            <span class="input-group-text">FCFA</span>
+                        </div>
+
+                        <div class="text-danger small mt-1" *ngIf="prix.invalid && prix.touched">
+                            Saisis un prix strictement supérieur à zéro.
+                        </div>
+                    </div>
+
+                    <!-- Quantité -->
+                    <div class="col-md-6">
+                        <label for="qte" class="form-label fw-semibold">
+                            Quantité en stock
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="number" id="qte" name="qte" class="form-control" placeholder="Ex. 100" min="1"
+                            step="1" ngModel required #qte="ngModel">
+
+                        <div class="text-danger small mt-1" *ngIf="qte.invalid && qte.touched">
+                            La quantité doit être supérieure à zéro.
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="idCateg" class="form-label fw-semibold">
+                            Catégorie <span class="text-danger">*</span>
+                        </label>
+
+                        <select id="idCateg" name="idCateg" class="form-select" ngModel required #idCateg="ngModel">
+
+                            <option [ngValue]="null" disabled>
+                                Sélectionner une catégorie
+                            </option>
+
+                            <option *ngFor="let categorie of categories" [ngValue]="categorie.idCateg">
+                                {{ categorie.libCateg }}
+                            </option>
+
+                        </select>
+
+                        <div class="text-danger small mt-1" *ngIf="idCateg.invalid && idCateg.touched">
+                            Veuillez sélectionner une catégorie.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-center justify-content-md-end gap-2">
+
+                    <button type="button"
+                        class="btn btn-outline-secondary btn-sm btn-md-normal flex-fill flex-md-grow-0"
+                        (click)="formProduit.resetForm()">
+                        <i class="fa-solid fa-rotate-left me-1"></i>
+                        Réinitialiser
+                    </button>
+
+                    <button type="submit" class="btn btn-primary btn-sm btn-md-normal flex-fill flex-md-grow-0"
+                        [disabled]="formProduit.invalid">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        <span class="d-none d-sm-inline">Enregistrer le médicament</span>
+                        <span class="d-inline d-sm-none">Enregistrer</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

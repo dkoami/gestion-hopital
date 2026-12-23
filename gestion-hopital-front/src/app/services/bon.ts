@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class Bon {
   private http= inject(HttpClient)
-  private apiUrl = 'http://localhost:8887/api/bon';
+  private apiUrl = 'http://localhost:6060/api/bons';
 
   ajouter(bon:any): Observable<any>{
     return this.http.post(`${this.apiUrl}/ajout`,bon)
@@ -18,7 +18,10 @@ export class Bon {
    modifier(id: string, bont: any): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, bont);
   }
-     obtenir(id: string): Observable<any> {
+  obtenir(id: string): Observable<any> {
     return this.http.get(`${this.apiUrl}/${id}`);
   }
+  rechercherBons(mc: string) {
+  return this.http.get<Bon[]>(`${this.apiUrl}/recherche`, { params: { mc } });
+}
 }

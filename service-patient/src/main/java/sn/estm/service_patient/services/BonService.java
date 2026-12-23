@@ -24,9 +24,9 @@ public class BonService {
 	 private final PatientRypository patientRepo;
 	 
 	public BonReponse creerBon(BonRequete bonRequete) {
-		 Patient patient = patientRepo.findById(bonRequete.getPatient().getPid())
+		 Patient patient = patientRepo.findById(bonRequete.getPatientId())
 	                .orElseThrow(() -> new RuntimeException(
-	                        "Patient non trouvé : " + bonRequete.getPatient().getPid()));
+	                        "Patient non trouvé : " + bonRequete.getPatientId()));
 		 Bon bon = new Bon();
 		 TransferBonRequeteAbon(bon, bonRequete,patient);
 		 Bon saveBon = bonRepo.save(bon);
@@ -57,24 +57,31 @@ public class BonService {
     public Optional<BonReponse> miseAjourBon(Long bid, BonRequete bonRequete) {
     	 return bonRepo.findById(bid)
     	            .map(existeBon -> {
-    	                Patient patient = patientRepo.findById(bonRequete.getPatient().getPid())
+    	                Patient patient = patientRepo.findById(bonRequete.getPatientId())
     	                        .orElseThrow(() -> new RuntimeException(
-    	                                "Patient non trouvé : " + bonRequete.getPatient().getPid()));
+    	                                "Patient non trouvé : " + bonRequete.getPatientId()));
     	                TransferBonRequeteAbon(existeBon, bonRequete,patient);
     	                existeBon.setDateM(LocalDateTime.now());
     	                Bon bon = bonRepo.save(existeBon);
     	                return TransfertBonABonResponse(bon);
     	            });
     }
+    
+    public List<BonReponse> rechercherBons(String mc) {
+        String motCle = (mc == null) ? "" : mc.trim();
+        return bonRepo.rechercherParMotCle(motCle).stream()
+                .map(this::TransfertBonABonResponse)
+                .collect(Collectors.toList());
+    }
 	 public void TransferBonRequeteAbon(Bon bon, BonRequete bonRequete,Patient patient) {
 	        TypeConsultation type = bonRequete.getTypeconsultation();
 	        bon.setTypeConsultation(type);
+	        bon.setPatient(patient);
 	        bon.setPrix(determinerPrix(type));
 	        bon.setNomPartiP(bonRequete.getNomPartiP());
 	        bon.setDesignation(bonRequete.getDesignation());
 	        bon.setDateCr(LocalDateTime.now());
 	        bon.setDateM(LocalDateTime.now());
-	        bon.setPatient(patient);
 	    }
 	 public BonReponse TransfertBonABonResponse(Bon bon){
 		        BonReponse bonReponse = new BonReponse();

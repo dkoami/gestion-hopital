@@ -1,0 +1,51 @@
+
+/* Conteneur principal */
+.formulaire-accouchement {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Titre */
+.formulaire-accouchement h1 {
+  padding-left: 0;
+}
+
+/* Carte */
+.formulaire-accouchement .card {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  border-radius: 0;
+}
+
+/* Corps de la carte */
+.formulaire-accouchement .card-body {
+  width: 100%;
+}
+
+/* Formulaire */
+.formulaire-accouchement form {
+  width: 100%;
+}
+
+/* Champs */
+.formulaire-accouchement .form-control {
+  width: 100%;
+}
+
+/* Labels */
+.formulaire-accouchement label {
+  margin-bottom: 5px;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+  .formulaire-accouchement .card-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

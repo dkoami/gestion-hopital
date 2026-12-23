@@ -1,0 +1,184 @@
+<div class="container-fluid py-4">
+
+  <!-- ==================== EN-TÊTE ==================== -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+    <div>
+      <h3 class="fw-bold text-primary mb-1">
+        <i class="fa-solid fa-heart-pulse me-2"></i>
+        Consultations prénatales
+      </h3>
+
+      <p class="text-muted mb-0">
+        Liste et suivi des consultations prénatales
+      </p>
+    </div>
+<div class="mt-2 mt-md-0 d-flex align-items-center gap-2">
+
+  <span class="badge bg-primary fs-6 px-3 py-2">
+    <i class="fa-solid fa-list me-1"></i>
+    Total : {{ cpns.length }}
+  </span>
+
+  <button type="button"
+          class="btn btn-success"
+          routerLink= "/ajoutMaternite">
+    <i class="fa-solid fa-plus me-1"></i>
+    Nouvelle CPN
+  </button>
+
+</div>
+  </div>
+     <!-- ==================== RECHERCHE ==================== -->
+  <div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body">
+
+      <div class="row align-items-end">
+
+        <div class="col-md-9 mb-3 mb-md-0">
+
+          <label for="motCle" class="form-label fw-semibold">
+            <i class="fa-solid fa-filter me-1 text-primary"></i>
+            Rechercher une consultation prénatale
+          </label>
+
+          <input type="text"
+                 id="motCle"
+                 class="form-control"
+                 name="motCle"
+                 [(ngModel)]="motCle"
+                 (keyup.enter)="rechercher()"
+                 placeholder="Nom, prénom, ethnie, parité, instruction...">
+
+        </div>
+
+        <div class="col-md-3">
+
+          <button type="button"
+                  class="btn btn-primary w-100"
+                  (click)="rechercher()">
+            <i class="fa-solid fa-magnifying-glass me-1"></i>
+            Rechercher
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Résultat et réinitialisation -->
+      <div class="mt-2 d-flex flex-wrap align-items-center gap-3"
+           *ngIf="rechercheActive">
+
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="reinitialiser()">
+          <i class="fa-solid fa-rotate me-1"></i>
+          Afficher toutes les CPN
+        </button>
+
+        <span class="text-muted">
+          {{ cpns.length }} résultat(s) pour « {{ motCleAffiche }} »
+        </span>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== TABLEAU ==================== -->
+  <div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white py-3">
+
+      <h5 class="fw-bold mb-0">
+        <i class="fa-solid fa-table-list text-primary me-2"></i>
+        Liste des consultations prénatales
+      </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+      <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="text-center">N°</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Gestité</th>
+              <th>Ethnie</th>
+              <th>Parité</th>
+              <th>Instruction</th>
+              <th>Statut vaccinal</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let cpn of cpns; let i = index">
+
+              <td class="text-center">{{ i + 1 }}</td>
+
+              <td>{{ cpn.patientDetails?.pnom || 'Non disponible' }}</td>
+
+              <td>{{ cpn.patientDetails?.prenom || 'Non disponible' }}</td>
+
+              <td class="text-center">{{ cpn.gestite }}</td>
+
+              <td>{{ cpn.ethnie || '-' }}</td>
+
+              <td>{{ cpn.patiePr || '-' }}</td>
+
+              <td>{{ cpn.instrP || '-' }}</td>
+
+              <td class="text-center">
+                <span class="badge px-3 py-2"
+                 [ngClass]="classeStatutVaccinal(cpn.statusV)">
+                 {{ afficherStatutVaccinal(cpn.statusV) }}
+                </span>
+              </td>
+            <td class="text-center text-nowrap">
+          <div class="d-inline-flex align-items-center gap-2">
+
+          <a class="btn btn-sm btn-primary"
+            [routerLink]="['/ajoutConjoint', cpn.idCpn]"
+            title="Ajouter le conjoint"
+            aria-label="Ajouter le conjoint">
+            <i class="fas fa-user-plus"></i>
+          </a>
+
+           <a class="btn btn-sm btn-success"
+             [routerLink]="['/ajourCpn', cpn.idCpn]"
+             title="Modifier"
+             aria-label="Modifier">
+             <i class="fas fa-pencil-alt"></i>
+              <span class="d-none d-lg-inline ms-1">Modifier</span>
+            </a>
+
+            </div>
+           </td>
+            </tr>
+
+            <tr *ngIf="cpns.length === 0">
+              <td colspan="9" class="text-center py-5">
+                <i class="fa-solid fa-folder-open fa-3x text-muted mb-3"></i>
+                <p class="text-muted mb-0">
+                  Aucune consultation prénatale trouvée.
+                </p>
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -66,6 +66,61 @@
           <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
         </nav>
       </div>
+      <div class="collapse" id="collapseStock" data-bs-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+          <a class="nav-link" routerLink="/ajoutCategory" routerLinkActive="active" (click)="fermerSidebar()">
+            <div class="sb-nav-link-icon"><i class="fa-solid fa-kit-medical"></i></div>
+            category
+          </a>
+          <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
+        </nav>
+      </div>
+      <div class="collapse" id="collapseStock" data-bs-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+          <a class="nav-link" routerLink="/ajoutCommande" routerLinkActive="active" (click)="fermerSidebar()">
+            <div class="sb-nav-link-icon"><i class="fa-solid fa-box-open me-2 "></i></div>
+            commande
+          </a>
+          <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
+        </nav>
+      </div>
+
+       <!-- ===== Gestion de maternite ===== -->
+      <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseMaternite"
+        aria-expanded="false" aria-controls="collapseMaternite">
+        <div class="sb-nav-link-icon">
+          <i class="fa-solid fa-person-pregnant fa-lg fa-fw"></i>
+        </div>
+        Gestion de maternite 
+        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down "></i></div>
+      </a>
+      <div class="collapse" id="collapseMaternite" data-bs-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+          <a class="nav-link" routerLink="/maternites" routerLinkActive="active" (click)="fermerSidebar()">
+            <div class="sb-nav-link-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+            cpn
+          </a>
+          <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
+        </nav>
+      </div>
+      <div class="collapse" id="collapseMaternite" data-bs-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+          <a class="nav-link" routerLink="/conjoints" routerLinkActive="active" (click)="fermerSidebar()">
+            <div class="sb-nav-link-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+            conjoins
+          </a>
+          <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
+        </nav>
+      </div>
+      <div class="collapse" id="collapseMaternite" data-bs-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+          <a class="nav-link" routerLink="/listeAccouchement" routerLinkActive="active" (click)="fermerSidebar()">
+            <div class="sb-nav-link-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+            accouchement
+          </a>
+          <!-- Ajoutez ici d'autres liens : stock, approvisionnement, etc. -->
+        </nav>
+      </div>
     </div>
   </div>
 </nav>

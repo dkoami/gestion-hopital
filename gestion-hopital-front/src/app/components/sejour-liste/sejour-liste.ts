@@ -175,4 +175,10 @@ export class SejourListe implements OnInit {
       }
     });
   }
+   detailsHospitalisation(sid: String): void{
+
+    if (sid) {
+      this.router.navigate(['/detail', sid]);
+    }
+  }
 }

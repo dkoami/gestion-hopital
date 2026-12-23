@@ -21,7 +21,7 @@ import sn.estm.service_stock.dto.CategoriRequete;
 import sn.estm.service_stock.servcies.CategoriService;
 
 @RestController
-@RequestMapping("/api/categori")
+@RequestMapping("/api/categories")
 @RequiredArgsConstructor
 public class CategoriController {
 

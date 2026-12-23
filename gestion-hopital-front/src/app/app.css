@@ -1,0 +1,4 @@
+/* Ajustement global pour le wrapper du contenu Bootstrap Sidebar */
+#page-content-wrapper {
+  padding: 0 !important;
+}

@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import sn.estm.service_stock.entities.Grossiste;
 
-@Entity
 @AllArgsConstructor
 @NoArgsConstructor
 @Data

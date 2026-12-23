@@ -25,6 +25,8 @@
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.8",
     "express": "^5.1.0",
+    "keycloak-angular": "^21.0.0",
+    "keycloak-js": "^26.2.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

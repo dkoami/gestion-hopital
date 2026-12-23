@@ -10,6 +10,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class CategoriRequete {
-	private Long idCateg;
 	private String libCateg;
 }

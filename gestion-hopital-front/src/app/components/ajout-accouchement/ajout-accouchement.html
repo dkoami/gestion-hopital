@@ -1,0 +1,237 @@
+
+<div class="container-fluid px-4">
+
+  <h1 class="mt-4">Enregistrer un accouchement</h1>
+  <p class="text-muted">Formulaire d'enregistrement d'un accouchement</p>
+
+  <div class="card mb-4 border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+      <h6 class="m-0 font-weight-bold text-primary">
+        Informations de l'accouchement
+      </h6>
+    </div>
+
+    <div class="card-body p-4">
+
+      <!-- Message d'erreur -->
+      <div *ngIf="messageErreur"
+           class="alert alert-danger alert-dismissible fade show mb-3"
+           role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        {{ messageErreur }}
+
+        <button type="button"
+                class="close"
+                (click)="messageErreur = ''"
+                aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <!-- Message de succès -->
+      <div *ngIf="messageSucces"
+           class="alert alert-success alert-dismissible fade show mb-3"
+           role="alert">
+        <i class="fas fa-check-circle mr-2"></i>
+        {{ messageSucces }}
+
+        <button type="button"
+                class="close"
+                (click)="messageSucces = ''"
+                aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form (ngSubmit)="enregistrerAccouchement()">
+
+        <!-- Patiente -->
+        <div class="row g-3 mb-3">
+          <div class="col-12">
+            <label for="pid" class="form-label text-secondary">
+              Patiente <span class="text-danger">*</span>
+            </label>
+
+            <select
+              class="form-select"
+              id="pid"
+              name="pid"
+              [ngModel]="accouchement.pid"
+              (ngModelChange)="selectionnerPatiente($event)"
+              required>
+
+              <option value="">-- Sélectionner une patiente --</option>
+
+              <option
+                *ngFor="let patiente of listePatientes"
+                [value]="patiente.pid">
+                {{ patiente.pnom }} {{ patiente.prenom }}
+              </option>
+
+            </select>
+          </div>
+        </div>
+
+        <!-- Première ligne : Médecin et statut -->
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-6">
+            <label for="medecinTr" class="form-label text-secondary">
+              Médecin traitant
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="medecinTr"
+              name="medecinTr"
+              [(ngModel)]="accouchement.medecinTr">
+          </div>
+
+          <div class="col-md-6">
+            <label for="status" class="form-label text-secondary">
+              Statut de l'accouchement
+            </label>
+
+            <select
+              class="form-select"
+              id="status"
+              name="status"
+              [(ngModel)]="accouchement.status">
+
+              <option value="">-- Sélectionner --</option>
+              <option value="en_cours">En cours</option>
+              <option value="fin">Terminé</option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Deuxième ligne : Dates -->
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-6">
+            <label for="dateEntr" class="form-label text-secondary">
+              Date d'entrée
+            </label>
+
+            <input
+              type="date"
+              class="form-control"
+              id="dateEntr"
+              name="dateEntr"
+              [(ngModel)]="accouchement.dateEntr">
+          </div>
+
+          <div class="col-md-6">
+            <label for="dateSort" class="form-label text-secondary">
+              Date de sortie
+            </label>
+
+            <input
+              type="date"
+              class="form-control"
+              id="dateSort"
+              name="dateSort"
+              [(ngModel)]="accouchement.dateSort">
+          </div>
+
+        </div>
+
+        <!-- Troisième ligne : Diagnostic et évolution -->
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-6">
+            <label for="dign" class="form-label text-secondary">
+              Diagnostic
+            </label>
+
+            <textarea
+              class="form-control"
+              id="dign"
+              name="dign"
+              rows="3"
+              [(ngModel)]="accouchement.dign"></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label for="evolution" class="form-label text-secondary">
+              Évolution
+            </label>
+
+            <textarea
+              class="form-control"
+              id="evolution"
+              name="evolution"
+              rows="3"
+              [(ngModel)]="accouchement.evolution"></textarea>
+          </div>
+
+        </div>
+
+        <!-- Quatrième ligne : Cause et renseignements -->
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-6">
+            <label for="cause" class="form-label text-secondary">
+              Cause
+            </label>
+
+            <textarea
+              class="form-control"
+              id="cause"
+              name="cause"
+              rows="3"
+              [(ngModel)]="accouchement.cause"></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label for="rq" class="form-label text-secondary">
+              Renseignements
+            </label>
+
+            <textarea
+              class="form-control"
+              id="rq"
+              name="rq"
+              rows="3"
+              [(ngModel)]="accouchement.rq"></textarea>
+          </div>
+
+        </div>
+
+        <!-- Cinquième ligne : Consigne -->
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label for="cgn" class="form-label text-secondary">
+              Consigne
+            </label>
+
+            <textarea
+              class="form-control"
+              id="cgn"
+              name="cgn"
+              rows="3"
+              [(ngModel)]="accouchement.cgn"></textarea>
+          </div>
+        </div>
+
+        <!-- Bouton d'action -->
+        <div class="d-flex gap-2">
+          <button
+            type="submit"
+            class="btn btn-primary px-4"
+            [disabled]="!accouchement.pid">
+
+            <i class="fas fa-save mr-1"></i>
+            Enregistrer
+
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

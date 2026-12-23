@@ -40,7 +40,7 @@ public class RendezVousService {
             throw new RuntimeException("La consultation n'est pas effectuée");
         }
         
-        PatientReponse patient = patientFeignClient.afficheUnPatient(pid);
+        PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(pid);
         if (patient == null) {
             throw new RuntimeException("Patient non trouvé");
         }
@@ -84,7 +84,7 @@ public class RendezVousService {
         rendezVous.setStatus(nouveauStatut);
         RendezVous updated = rendezVousRepo.save(rendezVous);
 
-        PatientReponse patient = patientFeignClient.afficheUnPatient(updated.getConsultation().getPid());
+        PatientReponse patient = patientFeignClient. afficherPatientMemeArchive(updated.getConsultation().getPid());
         PatientDetails patientDetails = new PatientDetails();
         patientDetails.setPnom(patient.getPnom());
         patientDetails.setPrenom(patient.getPrenom());
@@ -103,7 +103,7 @@ public class RendezVousService {
     @Transactional
     public List<RendezVousReponse> listerRendezVous() {
         return rendezVousRepo.findAll().stream().map(rdv -> {
-            PatientReponse p = patientFeignClient.afficheUnPatient(rdv.getConsultation().getPid());
+            PatientReponse p = patientFeignClient. afficherPatientMemeArchive(rdv.getConsultation().getPid());
             PatientDetails d = new PatientDetails();
             d.setPnom(p.getPnom());
             d.setPrenom(p.getPrenom());

@@ -24,7 +24,7 @@ import sn.estm.service_consultation.dto.MedicamentRequete;
 import sn.estm.service_consultation.services.MedicamentService;
 
 @RestController
-@RequestMapping("/api/medicament")
+@RequestMapping("/api/medicaments")
 @RequiredArgsConstructor
 public class MedicamentController {
 

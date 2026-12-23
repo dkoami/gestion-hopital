@@ -3,10 +3,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import sn.estm.service_patient.entities.Patient;
 
 @Data
-
+@AllArgsConstructor
+@NoArgsConstructor
 public class PatientRequete {
 	@NotBlank(message =" le Nom ne doit pas etre vide")
     private String pnom;
@@ -22,4 +26,5 @@ public class PatientRequete {
     private Integer age;
     private Integer num;
     private AdresseDto adresseDto;
+    private Patient patient;
 }

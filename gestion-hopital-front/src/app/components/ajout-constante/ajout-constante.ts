@@ -69,7 +69,7 @@ export class AjoutConstante implements OnInit{
       next: (response) => {
         console.log('Constante ajoutée avec succès :', response);
         alert('Constante ajoutée avec succès !');
-        this.router.navigate(['/constantes']); // Adaptez la route de redirection selon vos besoins
+        this.router.navigate(['/constante']); 
       },
       error: (err) => {
         console.error('Erreur lors de l’enregistrement :', err);

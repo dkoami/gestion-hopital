@@ -1,0 +1,225 @@
+<div class="container-fluid px-3 py-2">
+  <div class="card cpn-main-card shadow-sm border-0">
+    
+    <!-- En-tête avec dégradé -->
+    <div class="card-header cpn-header border-0 d-flex align-items-center justify-content-between p-4">
+      <div class="d-flex align-items-center">
+        <div class="header-icon-box me-3 text-primary">
+          <i class="fa-solid fa-person-pregnant fa-3x"></i>
+        </div>
+        <div class="border-start border-primary border-3 ps-3">
+          <h3 class="mb-0 fw-bold text-dark-blue">Enregistrement d’une CPN</h3>
+          <p class="mb-0 text-secondary fw-medium">Consultation prénatale</p>
+        </div>
+      </div>
+      <div class="header-right-icon text-primary opacity-75 d-none d-sm-block">
+        <i class="fa-regular fa-heart fa-3x"></i>
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      
+      <!-- SECTION 1 : Sélection de la patiente -->
+      <div class="section-box mb-4">
+        <span class="badge section-badge">
+          <i class="fa-solid fa-users me-2"></i>Sélection de la patiente
+        </span>
+
+        <!-- Barre de recherche -->
+        <div class="row g-2 mb-3 mt-1">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+              <input 
+                type="text" 
+                class="form-control border-start-0 ps-0" 
+                placeholder="Rechercher une patiente (nom, prénom...)"
+                [(ngModel)]="termeRecherche"
+                name="termeRecherche">
+            </div>
+          </div>
+          <div class="col-md-auto">
+            <button type="button" class="btn btn-primary px-4 fw-medium" (click)="rechercherPatiente()">
+              <i class="fa-solid fa-magnifying-glass me-2"></i>Rechercher
+            </button>
+          </div>
+        </div>
+
+        <!-- Sélecteur déroulant -->
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-primary">
+                <i class="fa-solid fa-user-group"></i>
+              </span>
+              <select 
+                class="form-select border-start-0 ps-1 fw-medium" 
+                [ngModel]="patienteSelectionnee" 
+                (ngModelChange)="selectionnerPatiente($event)"
+                name="selectPatiente">
+                <option [ngValue]="null" disabled>-- Choisir une patiente --</option>
+                <option *ngFor="let p of listePatientes" [ngValue]="p">
+                  {{ p.pnom }} {{ p.prenom }} {{ p.civilite || '' }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte récapitulative de la patiente sélectionnée -->
+        <div class="patient-info-card p-3 rounded-3 d-flex align-items-center" *ngIf="patienteSelectionnee">
+          <div class="patient-avatar me-3">
+            <img 
+              [src]="patienteSelectionnee.avatar || 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png'" 
+              alt="Avatar patiente" 
+              class="rounded-circle border border-2 border-white shadow-sm">
+          </div>
+          <div>
+            <small class="text-primary fw-semibold d-block">Patiente sélectionnée :</small>
+            <h5 class="fw-bold text-dark-blue mb-1">
+              {{ patienteSelectionnee.civilite || 'Mme' }} {{ patienteSelectionnee.pnom }} {{ patienteSelectionnee.prenom }}
+            </h5>
+            <div class="d-flex flex-wrap gap-3 text-muted small">
+              <span>
+                <i class="fa-regular fa-id-card text-primary me-1"></i>
+                Matricule : {{ patienteSelectionnee.num }}
+              </span>
+              <span>
+                <i class="fa-regular fa-calendar text-primary me-1"></i>
+                Âge : {{ patienteSelectionnee.age || 'N/A' }} ans
+              </span>
+              <span>
+                <i class="fa-solid fa-phone text-primary me-1"></i>
+                Tél. : {{ patienteSelectionnee.telephone || 'N/A' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2 : Informations de la consultation -->
+      <form (ngSubmit)="creerCpn()" #cpnForm="ngForm">
+        <div class="section-box mb-4">
+          <span class="badge section-badge">
+            <i class="fa-solid fa-file-medical me-2"></i>Informations de la consultation
+          </span>
+
+          <div class="row g-4 mt-1">
+            <!-- Gestité -->
+            <div class="col-md-6">
+              <label for="gestite" class="form-label fw-bold text-dark-blue">
+                Gestité <span class="text-danger">*</span>
+              </label>
+              <input 
+                type="number" 
+                id="gestite" 
+                name="gestite"
+                class="form-control" 
+                [(ngModel)]="cpnReq.gestite" 
+                min="1" 
+                required>
+              <div class="form-text fst-italic text-muted">Nombre total de grossesses</div>
+            </div>
+
+            <!-- Ethnie -->
+            <div class="col-md-6">
+              <label for="ethnie" class="form-label fw-bold text-dark-blue">Ethnie</label>
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  id="ethnie" 
+                  name="ethnie"
+                  class="form-control border-end-0" 
+                  [(ngModel)]="cpnReq.ethnie"
+                  placeholder="Ex: Ewé">
+                <span class="input-group-text bg-white border-start-0 text-secondary">
+                  <i class="fa-solid fa-users"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Pathologie principale -->
+            <div class="col-md-6">
+              <label for="patiePr" class="form-label fw-bold text-dark-blue">Pathologie principale</label>
+              <div class="position-relative">
+                <textarea 
+                  id="patiePr" 
+                  name="patiePr"
+                  class="form-control pe-5" 
+                  rows="3" 
+                  maxlength="500"
+                  [(ngModel)]="cpnReq.patiePr"
+                  placeholder="Saisir la pathologie principale..."></textarea>
+                <i class="fa-solid fa-stethoscope textarea-icon text-secondary"></i>
+              </div>
+              <div class="text-end small text-primary mt-1">
+                {{ cpnReq.patiePr?.length || 0 }} / 500
+              </div>
+            </div>
+
+            <!-- Instructions / Prescriptions -->
+            <div class="col-md-6">
+              <label for="instrP" class="form-label fw-bold text-dark-blue">Instructions / Prescriptions</label>
+              <div class="position-relative">
+                <textarea 
+                  id="instrP" 
+                  name="instrP"
+                  class="form-control pe-5" 
+                  rows="3" 
+                  maxlength="500"
+                  [(ngModel)]="cpnReq.instrP"
+                  placeholder="Saisir les instructions ou prescriptions..."></textarea>
+                <i class="fa-solid fa-file-prescription textarea-icon text-secondary"></i>
+              </div>
+              <div class="text-end small text-primary mt-1">
+                {{ cpnReq.instrP?.length || 0 }} / 500
+              </div>
+            </div>
+
+            <!-- Statut vaccinal (VAT) -->
+            <div class="col-md-6">
+              <label for="statusV" class="form-label fw-bold text-dark-blue">Statut vaccinal (VAT)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-primary">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </span>
+                <select 
+                  id="statusV" 
+                  name="statusV"
+                  class="form-select border-start-0 ps-1" 
+                  [(ngModel)]="cpnReq.statusV">
+                  <option value="" disabled>-- Sélectionner le statut --</option>
+                  <option value="Vaccinée">Vaccinée</option>
+                  <option value="Partiellement vaccinée">Partiellement vaccinée</option>
+                  <option value="Non vaccinée">Non vaccinée</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="col-md-6 d-flex align-items-end justify-content-md-end gap-2">
+              <button type="button" class="btn btn-light border px-4 py-2 fw-medium text-dark" routerLink="/maternite/cpn">
+                <i class="fa-solid fa-rotate-left me-2"></i>Annuler
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary px-4 py-2 fw-medium"
+                [disabled]="!pid || !cpnReq.gestite">
+                <i class="fa-solid fa-floppy-disk me-2"></i>Enregistrer la CPN
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Bannière de statut inférieure -->
+      <div class="alert alert-success-custom d-flex align-items-center mb-0 py-2 px-3 rounded-3" *ngIf="pid && cpnReq.gestite">
+        <i class="fa-solid fa-circle-check text-success fs-5 me-2"></i>
+        <span class="text-success fw-medium small">Prête à enregistrer la consultation prénatale.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
